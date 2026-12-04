@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:math' as math;
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter_confetti/flutter_confetti.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,7 +17,7 @@ part 'screens/login_page.dart';
 part 'screens/home_page.dart';
 part 'screens/insights_content.dart';
 part 'screens/task_editor.dart';
-part 'widgets/completion_confetti.dart';
+part 'widgets/task_editor_route.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

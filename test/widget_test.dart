@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_confetti/flutter_confetti.dart';
 import 'package:studify/main.dart';
 
 void main() {
@@ -45,6 +49,7 @@ void main() {
     expect(LocalAccount.dataKey('first@example.com', 'tasks'),
         isNot(LocalAccount.dataKey('second@example.com', 'tasks')));
   });
+
   test('existing password hashes remain valid', () async {
     expect(
       await LocalAccount.matches(
@@ -56,4 +61,80 @@ void main() {
     );
   });
 
+  testWidgets('navigation and task editor animate between frames',
+      (tester) async {
+    tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+        tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(
+      home: HomePage(
+        userName: 'Student',
+        email: 'student@example.com',
+        onAppearanceChanged: _noopAppearance,
+        darkMode: false,
+        selectedColor: Color(0xFF0066FF),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tasks').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    final tab = find.byKey(const ValueKey<int>(1));
+    final tabFade = tester.widget<Opacity>(
+      find.ancestor(of: tab, matching: find.byType(Opacity)).first,
+    );
+    expect(tabFade.opacity, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    final editorSlide = tester.widget<SlideTransition>(
+      find
+          .ancestor(
+            of: find.byType(TaskEditor),
+            matching: find.byType(SlideTransition),
+          )
+          .first,
+    );
+    expect(editorSlide.position.value, isNot(Offset.zero));
+  });
+
+  testWidgets('completing a task keeps confetti visible during animation',
+      (tester) async {
+    const email = 'student@example.com';
+    SharedPreferences.setMockInitialValues({
+      LocalAccount.dataKey(email, 'tasks'): jsonEncode([
+        PlannerTask(
+          id: 'one',
+          title: 'Finish notes',
+          description: '',
+          category: 'School',
+          priority: 'Important but Not Urgent',
+          label: 'General',
+          dueDate: DateTime(2026, 12, 5),
+        ).toJson(),
+      ]),
+    });
+    await tester.pumpWidget(const MaterialApp(
+      home: HomePage(
+        userName: 'Student',
+        email: email,
+        onAppearanceChanged: _noopAppearance,
+        darkMode: false,
+        selectedColor: Color(0xFF0066FF),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tasks').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(Confetti), findsOneWidget);
+  });
 }
+
+void _noopAppearance(Color color, bool dark) {}

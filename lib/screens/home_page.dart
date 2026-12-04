@@ -22,11 +22,12 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController confettiController;
+  late final AnimationController pageTransitionController;
   Uint8List? profilePhoto;
   final List<PlannerTask> tasks = [];
   final List<String> labels = ['General', 'Assignment', 'Exam', 'Personal'];
   int selectedPage = 0;
+  int previousPage = 0;
   String searchText = '';
   late bool darkMode;
   late Color selectedColor;
@@ -42,17 +43,21 @@ class _HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
+    pageTransitionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 550),
+      value: 1,
+      animationBehavior: AnimationBehavior.preserve,
+    );
     darkMode = widget.darkMode;
     selectedColor = widget.selectedColor;
-    confettiController =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2));
     loadTasks();
     loadProfilePhoto();
   }
 
   @override
   void dispose() {
-    confettiController.dispose();
+    pageTransitionController.dispose();
     super.dispose();
   }
 
@@ -144,11 +149,11 @@ class _HomePageState extends State<HomePage>
   String formatDate(DateTime date) => '${date.month}/${date.day}/${date.year}';
 
   Future<void> openTaskEditor([PlannerTask? task]) async {
-    final result = await showModalBottomSheet<PlannerTask>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => TaskEditor(task: task, labels: labels),
+    final result = await Navigator.of(context).push<PlannerTask>(
+      _TaskEditorRoute(
+        task: task,
+        labels: labels,
+      ),
     );
 
     if (result == null) return;
@@ -170,10 +175,26 @@ class _HomePageState extends State<HomePage>
 
   Future<void> toggleComplete(PlannerTask task, bool? value) async {
     final justCompleted = !task.completed && value == true;
-    task.completed = value ?? false;
-    if (justCompleted) confettiController.forward(from: 0);
+    setState(() => task.completed = value ?? false);
+    if (justCompleted) {
+      Confetti.launch(
+        context,
+        options: ConfettiOptions(
+          particleCount: 120,
+          spread: 85,
+          startVelocity: 35,
+          y: 0.45,
+          particleDuration: const Duration(seconds: 2),
+          colors: [
+            selectedColor,
+            Colors.amber,
+            Colors.pinkAccent,
+            Colors.greenAccent
+          ],
+        ),
+      );
+    }
     await saveTasks();
-    if (mounted) setState(() {});
   }
 
   Future<void> togglePin(PlannerTask task) async {
@@ -631,6 +652,15 @@ class _HomePageState extends State<HomePage>
         ),
         Center(child: Text(widget.email)),
         const SizedBox(height: 20),
+        SwitchListTile(
+          title: const Text('Dark mode'),
+          secondary: const Icon(Icons.dark_mode_outlined),
+          value: darkMode,
+          onChanged: (value) {
+            setState(() => darkMode = value);
+            widget.onAppearanceChanged(selectedColor, value);
+          },
+        ),
         Card(
             child: ListTile(
           leading: const Icon(Icons.palette_outlined),
@@ -653,15 +683,6 @@ class _HomePageState extends State<HomePage>
         const Divider(),
         const Text('Custom Labels',
             style: TextStyle(fontWeight: FontWeight.bold)),
-        SwitchListTile(
-          title: const Text('Dark mode'),
-          secondary: const Icon(Icons.dark_mode_outlined),
-          value: darkMode,
-          onChanged: (value) {
-            setState(() => darkMode = value);
-            widget.onAppearanceChanged(selectedColor, value);
-          },
-        ),
         ...labels.map((label) => ListTile(
               title: Text(label),
               leading: const Icon(Icons.label_outline),
@@ -788,37 +809,31 @@ class _HomePageState extends State<HomePage>
       ),
       body: Stack(children: [
         SafeArea(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0.05, 0.0),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              );
-            },
+          child: AnimatedBuilder(
+            animation: pageTransitionController,
             child: KeyedSubtree(
               key: ValueKey<int>(selectedPage),
               child: pages[selectedPage],
             ),
+            builder: (context, child) {
+              final progress =
+                  Curves.easeOutCubic.transform(pageTransitionController.value);
+              final direction = selectedPage >= previousPage ? 1.0 : -1.0;
+              return Opacity(
+                opacity: progress,
+                child: Transform.translate(
+                  offset: Offset(
+                      (1 - progress) *
+                          direction *
+                          MediaQuery.sizeOf(context).width *
+                          0.35,
+                      0),
+                  child: child,
+                ),
+              );
+            },
           ),
         ),
-        Positioned.fill(
-            child: IgnorePointer(
-                child: AnimatedBuilder(
-          animation: confettiController,
-          builder: (context, _) => CustomPaint(
-            painter: CompletionConfettiPainter(
-                confettiController.value, darkMode, selectedColor),
-          ),
-        ))),
       ]),
       floatingActionButton: selectedPage == 0 || selectedPage == 1
           ? FloatingActionButton(
@@ -831,8 +846,10 @@ class _HomePageState extends State<HomePage>
         onDestinationSelected: (index) {
           if (index == selectedPage) return;
           setState(() {
+            previousPage = selectedPage;
             selectedPage = index;
           });
+          pageTransitionController.forward(from: 0);
         },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
