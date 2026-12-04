@@ -84,7 +84,9 @@ class _PlannerAppState extends State<PlannerApp> {
 }
 
 ThemeData _appTheme(bool dark, Color selectedColor) {
-  final palette = StudifyPalette._(dark, selectedColor);
+  final effectiveColor =
+      dark ? StudifyPalette.themeColors.values.first : selectedColor;
+  final palette = StudifyPalette._(dark, effectiveColor);
   final brightness = dark ? Brightness.dark : Brightness.light;
   final base = ThemeData(useMaterial3: true, brightness: brightness);
   final typography = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
@@ -108,7 +110,7 @@ ThemeData _appTheme(bool dark, Color selectedColor) {
       outline: palette.border,
       outlineVariant: palette.border,
       surfaceContainerHighest: palette.tint,
-      surfaceContainerHigh: selectedColor,
+      surfaceContainerHigh: effectiveColor,
     ),
     scaffoldBackgroundColor: palette.background,
     appBarTheme: AppBarTheme(
@@ -154,12 +156,12 @@ ThemeData _appTheme(bool dark, Color selectedColor) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: palette.surface,
       elevation: 0,
-      indicatorColor: selectedColor == StudifyPalette.themeColors.values.first
+      indicatorColor: effectiveColor == StudifyPalette.themeColors.values.first
           ? const Color(0xFF004ECC)
-          : selectedColor.withValues(alpha: dark ? 0.55 : 0.85),
+          : effectiveColor.withValues(alpha: dark ? 0.55 : 0.85),
       iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? (selectedColor == StudifyPalette.themeColors.values.first
+                ? (effectiveColor == StudifyPalette.themeColors.values.first
                     ? Colors.white
                     : palette.primary)
                 : palette.secondary,

@@ -11,7 +11,7 @@
 - Overall, weekly, and monthly progress summaries
 - Studify Blue brand palette in light and dark mode
 - Light/dark mode using the supplied Studify brand palettes
-- Separate Dark mode switch and Theme picker with six locally saved colors, including Studify Blue and five pastels
+- Dark mode uses the Studify dark palette; the Theme picker offers six locally saved colors for light mode, including Studify Blue and five pastels
 - Logout confirmation, animated page changes, and a slide-up task editor
 - On-device profile photo selection and a two-second `flutter_confetti` celebration when a task is completed
 - Notification center for upcoming deadlines and saved reminder preferences

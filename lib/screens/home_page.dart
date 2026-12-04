@@ -186,7 +186,7 @@ class _HomePageState extends State<HomePage>
           y: 0.45,
           particleDuration: const Duration(seconds: 2),
           colors: [
-            selectedColor,
+            darkMode ? StudifyPalette.themeColors.values.first : selectedColor,
             Colors.amber,
             Colors.pinkAccent,
             Colors.greenAccent
@@ -665,11 +665,13 @@ class _HomePageState extends State<HomePage>
             child: ListTile(
           leading: const Icon(Icons.palette_outlined),
           title: const Text('Theme'),
-          subtitle: Text(StudifyPalette.themeColors.entries
-              .firstWhere((entry) => entry.value == selectedColor)
-              .key),
+          subtitle: Text(darkMode
+              ? 'Available in light mode'
+              : StudifyPalette.themeColors.entries
+                  .firstWhere((entry) => entry.value == selectedColor)
+                  .key),
           trailing: const Icon(Icons.chevron_right),
-          onTap: _showThemeSettings,
+          onTap: darkMode ? null : _showThemeSettings,
         )),
         Card(
             child: ListTile(
