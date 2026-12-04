@@ -181,6 +181,12 @@ class _LoginPageState extends State<LoginPage>
 
       final userName = account?['name'] as String? ?? 'Student';
       if (!mounted) return;
+      final accountColor = isRegister
+          ? StudifyPalette.themeColors.values.first
+          : widget.selectedColor;
+      if (isRegister) {
+        widget.onAppearanceChanged(accountColor, widget.darkMode);
+      }
 
       Navigator.pushReplacement(
         context,
@@ -190,7 +196,7 @@ class _LoginPageState extends State<LoginPage>
             email: email,
             onAppearanceChanged: widget.onAppearanceChanged,
             darkMode: widget.darkMode,
-            selectedColor: widget.selectedColor,
+            selectedColor: accountColor,
           ),
         ),
       );

@@ -20,9 +20,9 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage>
-    with SingleTickerProviderStateMixin {
+class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late final AnimationController pageTransitionController;
+  late final AnimationController darkModeIconController;
   Uint8List? profilePhoto;
   final List<PlannerTask> tasks = [];
   final List<String> labels = ['General', 'Assignment', 'Exam', 'Personal'];
@@ -49,6 +49,11 @@ class _HomePageState extends State<HomePage>
       value: 1,
       animationBehavior: AnimationBehavior.preserve,
     );
+    darkModeIconController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 550),
+      animationBehavior: AnimationBehavior.preserve,
+    );
     darkMode = widget.darkMode;
     selectedColor = widget.selectedColor;
     loadTasks();
@@ -58,6 +63,7 @@ class _HomePageState extends State<HomePage>
   @override
   void dispose() {
     pageTransitionController.dispose();
+    darkModeIconController.dispose();
     super.dispose();
   }
 
@@ -654,10 +660,19 @@ class _HomePageState extends State<HomePage>
         const SizedBox(height: 20),
         SwitchListTile(
           title: const Text('Dark mode'),
-          secondary: const Icon(Icons.dark_mode_outlined),
+          secondary: AnimatedBuilder(
+            animation: darkModeIconController,
+            builder: (context, _) => Transform.rotate(
+              angle: darkModeIconController.value * 2 * pi,
+              child: Icon(darkMode
+                  ? Icons.dark_mode_outlined
+                  : Icons.light_mode_outlined),
+            ),
+          ),
           value: darkMode,
           onChanged: (value) {
             setState(() => darkMode = value);
+            darkModeIconController.forward(from: 0);
             widget.onAppearanceChanged(selectedColor, value);
           },
         ),

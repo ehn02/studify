@@ -233,6 +233,64 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     expect(form.sizeFactor.value, inExclusiveRange(0, 1));
   });
+
+  testWidgets('dark mode control animates after switching', (tester) async {
+    tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+        tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(
+      home: HomePage(
+        userName: 'Student',
+        email: 'student@example.com',
+        onAppearanceChanged: _noopAppearance,
+        darkMode: false,
+        selectedColor: Color(0xFF0066FF),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    final rotation = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byIcon(Icons.dark_mode_outlined),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(rotation.transform.storage[0], lessThan(0.99));
+  });
+
+  testWidgets('new account starts with Studify Blue', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    Color? chosenColor;
+    await tester.pumpWidget(MaterialApp(
+      home: LoginPage(
+        onAppearanceChanged: (color, dark) => chosenColor = color,
+        darkMode: false,
+        selectedColor: const Color(0xFFDCCBFA),
+      ),
+    ));
+    await tester.tap(find.text('New to Studify? Create account'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Full name'), 'New Student');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Email address'), 'new@example.com');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Password'), 'StrongPassword1!');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Confirm password'), 'StrongPassword1!');
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    expect(chosenColor, const Color(0xFF0066FF));
+  });
 }
 
 void _noopAppearance(Color color, bool dark) {}
