@@ -1,0 +1,32 @@
+name: studify
+description: A beginner-friendly Flutter Studify planner.
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.2
+  image_picker: ^1.1.2
+  google_fonts: ^6.3.3
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.13.1
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/studify-logo-icon.png
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/branding/studify-logo-icon.png
+    background_color: "#0066FF"
+    theme_color: "#0066FF"
