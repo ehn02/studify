@@ -258,6 +258,7 @@ class _LoginPageState extends State<LoginPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          const SizedBox(height: 14),
                           TextField(
                               style: const TextStyle(fontSize: 18),
                               controller: nameController,
