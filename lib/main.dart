@@ -104,6 +104,7 @@ ThemeData _appTheme(bool dark, Color selectedColor) {
     displayColor: palette.text,
   );
   return base.copyWith(
+    extensions: [_StudifyThemeColor(effectiveColor)],
     textTheme: typography,
     primaryTextTheme: typography,
     colorScheme: ColorScheme(
@@ -120,7 +121,7 @@ ThemeData _appTheme(bool dark, Color selectedColor) {
       outline: palette.border,
       outlineVariant: palette.border,
       surfaceContainerHighest: palette.tint,
-      surfaceContainerHigh: effectiveColor,
+      surfaceContainerHigh: palette.surface,
     ),
     scaffoldBackgroundColor: palette.background,
     appBarTheme: AppBarTheme(

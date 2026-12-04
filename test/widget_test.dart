@@ -204,6 +204,58 @@ void main() {
     expect(dialog.backgroundColor, Colors.white);
   });
 
+  for (final dark in [false, true]) {
+    testWidgets(
+        'Studify Blue dialogs use readable surfaces in '
+        '${dark ? 'dark' : 'light'} mode', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'dark_mode': dark,
+        LocalAccount.accountKey('student@example.com'): jsonEncode({
+          'name': 'Student',
+          'salt': 'Zml4ZWQtc2FsdC1mb3ItdGVzdA==',
+          'passwordHash': 'CJd8KefAaOUDN6u9YVDUofpcfrjJ3G+tghwtd74yxg8=',
+        }),
+      });
+      await tester.pumpWidget(const PlannerApp());
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Email address'),
+          'student@example.com');
+      await tester.enterText(
+          find.widgetWithText(TextField, 'Password'), 'Secret123!abc');
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Profile').last);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Add label'), 300);
+      await tester.tap(find.text('Add label'));
+      await tester.pumpAndSettle();
+      final labelTheme =
+          Theme.of(tester.element(find.text('Add custom label')));
+      expect(labelTheme.colorScheme.surfaceContainerHigh,
+          labelTheme.colorScheme.surface);
+      expect(
+          labelTheme.colorScheme.onSurface.computeLuminance() >
+              labelTheme.colorScheme.surface.computeLuminance(),
+          dark);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Deadline'));
+      await tester.tap(find.text('Deadline'));
+      await tester.pumpAndSettle();
+      final pickerTheme =
+          Theme.of(tester.element(find.byType(DatePickerDialog)));
+      expect(pickerTheme.colorScheme.surfaceContainerHigh,
+          pickerTheme.colorScheme.surface);
+    });
+  }
+
   testWidgets('account form switch animates and clears entered text',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(

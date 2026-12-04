@@ -1,5 +1,22 @@
 part of '../main.dart';
 
+class _StudifyThemeColor extends ThemeExtension<_StudifyThemeColor> {
+  const _StudifyThemeColor(this.value);
+
+  final Color value;
+
+  @override
+  _StudifyThemeColor copyWith({Color? value}) =>
+      _StudifyThemeColor(value ?? this.value);
+
+  @override
+  _StudifyThemeColor lerp(
+      covariant ThemeExtension<_StudifyThemeColor>? other, double t) {
+    if (other is! _StudifyThemeColor) return this;
+    return _StudifyThemeColor(Color.lerp(value, other.value, t)!);
+  }
+}
+
 class StudifyPalette {
   const StudifyPalette._(this.dark, this.selectedColor);
   final bool dark;
@@ -16,7 +33,8 @@ class StudifyPalette {
 
   static StudifyPalette of(BuildContext context) => StudifyPalette._(
         Theme.of(context).brightness == Brightness.dark,
-        Theme.of(context).colorScheme.surfaceContainerHigh,
+        Theme.of(context).extension<_StudifyThemeColor>()?.value ??
+            themeColors.values.first,
       );
 
   Color get primary => selectedColor == const Color(0xFF0066FF)
