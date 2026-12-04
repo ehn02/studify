@@ -15,7 +15,9 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends State<LoginPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController formTransitionController;
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -23,6 +25,17 @@ class _LoginPageState extends State<LoginPage> {
   bool isRegister = false;
   bool loading = false;
   bool obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    formTransitionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 450),
+      reverseDuration: const Duration(milliseconds: 350),
+      animationBehavior: AnimationBehavior.preserve,
+    );
+  }
 
   void switchForm() {
     FocusScope.of(context).unfocus();
@@ -34,6 +47,11 @@ class _LoginPageState extends State<LoginPage> {
       isRegister = !isRegister;
       obscurePassword = true;
     });
+    if (isRegister) {
+      formTransitionController.forward();
+    } else {
+      formTransitionController.reverse();
+    }
   }
 
   bool get hasMinimumLength => passwordController.text.length >= 12;
@@ -188,6 +206,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
+    formTransitionController.dispose();
     nameController.dispose();
     emailController.dispose();
     passwordController.dispose();
@@ -229,17 +248,29 @@ class _LoginPageState extends State<LoginPage> {
                       textAlign: TextAlign.center,
                       style: TextStyle(color: colors.onSurfaceVariant)),
                   const SizedBox(height: 30),
-                  if (isRegister) ...[
-                    TextField(
-                        style: const TextStyle(fontSize: 18),
-                        controller: nameController,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                            labelText: 'Full name',
-                            prefixIcon: Icon(Icons.person_outline))),
-                    const SizedBox(height: 14),
-                  ],
+                  SizeTransition(
+                    sizeFactor: CurvedAnimation(
+                      parent: formTransitionController,
+                      curve: Curves.easeInOutCubic,
+                    ),
+                    child: FadeTransition(
+                      opacity: formTransitionController,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextField(
+                              style: const TextStyle(fontSize: 18),
+                              controller: nameController,
+                              textCapitalization: TextCapitalization.words,
+                              textInputAction: TextInputAction.next,
+                              decoration: const InputDecoration(
+                                  labelText: 'Full name',
+                                  prefixIcon: Icon(Icons.person_outline))),
+                          const SizedBox(height: 14),
+                        ],
+                      ),
+                    ),
+                  ),
                   TextField(
                       style: const TextStyle(fontSize: 18),
                       controller: emailController,
@@ -268,31 +299,44 @@ class _LoginPageState extends State<LoginPage> {
                               icon: Icon(obscurePassword
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined)))),
-                  if (isRegister) ...[
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: confirmController,
-                      style: const TextStyle(fontSize: 18),
-                      obscureText: obscurePassword,
-                      decoration: const InputDecoration(
-                        labelText: 'Confirm password',
-                        prefixIcon: Icon(Icons.lock_person_outlined),
+                  SizeTransition(
+                    sizeFactor: CurvedAnimation(
+                      parent: formTransitionController,
+                      curve: Curves.easeInOutCubic,
+                    ),
+                    child: FadeTransition(
+                      opacity: formTransitionController,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: confirmController,
+                            style: const TextStyle(fontSize: 18),
+                            obscureText: obscurePassword,
+                            decoration: const InputDecoration(
+                              labelText: 'Confirm password',
+                              prefixIcon: Icon(Icons.lock_person_outlined),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text('Password requirements',
+                              style: TextStyle(
+                                  color: colors.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14)),
+                          const SizedBox(height: 8),
+                          requirement(
+                              'At least 12 characters', hasMinimumLength),
+                          requirement('Uppercase and lowercase letters',
+                              hasUppercase && hasLowercase),
+                          requirement('At least one number', hasNumber),
+                          requirement('At least one symbol', hasSymbol),
+                          requirement('No spaces', hasNoSpaces),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Text('Password requirements',
-                        style: TextStyle(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14)),
-                    const SizedBox(height: 8),
-                    requirement('At least 12 characters', hasMinimumLength),
-                    requirement('Uppercase and lowercase letters',
-                        hasUppercase && hasLowercase),
-                    requirement('At least one number', hasNumber),
-                    requirement('At least one symbol', hasSymbol),
-                    requirement('No spaces', hasNoSpaces),
-                  ],
+                  ),
                   const SizedBox(height: 22),
                   FilledButton(
                       style: FilledButton.styleFrom(

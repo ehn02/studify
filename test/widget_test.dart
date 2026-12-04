@@ -135,6 +135,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(Confetti), findsOneWidget);
   });
+
   testWidgets('profile overlays animate and logout dialog stays light',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -202,6 +203,36 @@ void main() {
     expect(dialog.backgroundColor, Colors.white);
   });
 
+  testWidgets('account form switch animates and clears entered text',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: LoginPage(
+        onAppearanceChanged: _noopAppearance,
+        darkMode: false,
+        selectedColor: Color(0xFF0066FF),
+      ),
+    ));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Email address'),
+      'student@example.com',
+    );
+    await tester.tap(find.text('New to Studify? Create account'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    final form =
+        tester.widget<SizeTransition>(find.byType(SizeTransition).first);
+    expect(form.sizeFactor.value, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    final email = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Email address'),
+    );
+    expect(email.controller?.text, isEmpty);
+    await tester.ensureVisible(find.text('Already have an account? Sign in'));
+    await tester.tap(find.text('Already have an account? Sign in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(form.sizeFactor.value, inExclusiveRange(0, 1));
+  });
 }
 
 void _noopAppearance(Color color, bool dark) {}

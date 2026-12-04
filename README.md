@@ -12,7 +12,7 @@
 - Studify Blue brand palette in light and dark mode
 - Light/dark mode using the supplied Studify brand palettes
 - Dark mode uses the Studify dark palette; the Theme picker offers six locally saved colors for light mode, including Studify Blue and five pastels
-- Animated Theme, About, and logout views, plus animated page changes and a slide-up task editor
+- Animated Theme, About, and logout views, animated sign-in and registration forms, page changes, and a slide-up task editor
 - On-device profile photo selection and a two-second `flutter_confetti` celebration when a task is completed
 - Notification center for upcoming deadlines and saved reminder preferences
 - Custom task labels
