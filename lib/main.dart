@@ -18,6 +18,7 @@ part 'screens/home_page.dart';
 part 'screens/insights_content.dart';
 part 'screens/task_editor.dart';
 part 'widgets/task_editor_route.dart';
+part 'widgets/preserved_page_route.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

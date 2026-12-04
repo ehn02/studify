@@ -135,6 +135,73 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(Confetti), findsOneWidget);
   });
+  testWidgets('profile overlays animate and logout dialog stays light',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(
+      home: HomePage(
+        userName: 'Student',
+        email: 'student@example.com',
+        onAppearanceChanged: _noopAppearance,
+        darkMode: false,
+        selectedColor: Color(0xFF0066FF),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Theme').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    final themeSlide = tester.widget<SlideTransition>(
+      find
+          .ancestor(
+            of: find.text('App color theme'),
+            matching: find.byType(SlideTransition),
+          )
+          .first,
+    );
+    expect(themeSlide.position.value, isNot(Offset.zero));
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('About Studify'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    final aboutSlide = tester.widget<SlideTransition>(
+      find
+          .ancestor(
+            of: find.byType(AboutPage),
+            matching: find.byType(SlideTransition),
+          )
+          .first,
+    );
+    expect(aboutSlide.position.value, isNot(Offset.zero));
+    await tester.pumpAndSettle();
+    final about = tester.widget<Scaffold>(find.byType(Scaffold).last);
+    expect(about.backgroundColor, isNotNull);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Logout'), 300);
+    await tester.tap(find.text('Logout'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    final logoutScale = tester.widget<ScaleTransition>(
+      find
+          .ancestor(
+            of: find.text('Log out?'),
+            matching: find.byType(ScaleTransition),
+          )
+          .first,
+    );
+    expect(logoutScale.scale.value, inExclusiveRange(0.88, 1));
+    final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
+    expect(dialog.backgroundColor, Colors.white);
+  });
+
 }
 
 void _noopAppearance(Color color, bool dark) {}

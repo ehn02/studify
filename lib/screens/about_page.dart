@@ -7,6 +7,7 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = StudifyPalette.of(context);
     return Scaffold(
+      backgroundColor: palette.background,
       appBar: AppBar(title: const Text('About Studify')),
       body: ListView(
         padding: const EdgeInsets.all(24),
@@ -16,8 +17,11 @@ class AboutPage extends StatelessWidget {
                   width: 88, height: 88)),
           const SizedBox(height: 20),
           Center(
-              child: Image.asset('assets/branding/studify-logo-text.png',
-                  width: 168, height: 52, fit: BoxFit.contain)),
+              child: ColoredBox(
+            color: palette.background,
+            child: Image.asset('assets/branding/studify-logo-text.png',
+                width: 168, height: 52, fit: BoxFit.contain),
+          )),
           const SizedBox(height: 12),
           Text('Plan your day. Make progress.',
               textAlign: TextAlign.center,

@@ -680,7 +680,24 @@ class _HomePageState extends State<HomePage>
           subtitle: const Text('Features, privacy, and version'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.push(
-              context, MaterialPageRoute(builder: (_) => const AboutPage())),
+            context,
+            _PreservedPageRoute<void>(
+              pageBuilder: (_, __, ___) => const AboutPage(),
+              transitionsBuilder: (_, animation, __, child) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.28, 0),
+                    end: Offset.zero,
+                  ).animate(CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  )),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
         )),
         const Divider(),
         const Text('Custom Labels',
@@ -708,29 +725,46 @@ class _HomePageState extends State<HomePage>
           leading: const Icon(Icons.logout),
           title: const Text('Logout'),
           onTap: () async {
-            final confirmed = await showDialog<bool>(
-              context: context,
-              builder: (dialogContext) => Theme(
-                data: ThemeData.light(useMaterial3: true).copyWith(
-                  colorScheme:
-                      ColorScheme.fromSeed(seedColor: const Color(0xFF0066FF)),
-                  dialogTheme:
-                      const DialogThemeData(backgroundColor: Colors.white),
-                ),
-                child: AlertDialog(
-                  title: const Text('Log out?'),
-                  content: const Text(
-                      'You can sign in again to see your saved tasks.'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(dialogContext, false),
-                      child: const Text('Cancel'),
+            final confirmed = await Navigator.of(context).push<bool>(
+              _PreservedPageRoute<bool>(
+                opaque: false,
+                barrierDismissible: true,
+                barrierColor: Colors.black54,
+                pageBuilder: (dialogContext, _, __) => Center(
+                    child: Theme(
+                  data: ThemeData.light(useMaterial3: true).copyWith(
+                    colorScheme: ColorScheme.fromSeed(
+                        seedColor: const Color(0xFF0066FF)),
+                    dialogTheme:
+                        const DialogThemeData(backgroundColor: Colors.white),
+                  ),
+                  child: AlertDialog(
+                    backgroundColor: Colors.white,
+                    surfaceTintColor: Colors.transparent,
+                    title: const Text('Log out?'),
+                    content: const Text(
+                        'You can sign in again to see your saved tasks.'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const Text('Log out'),
+                      ),
+                    ],
+                  ),
+                )),
+                transitionsBuilder: (_, animation, __, child) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.88, end: 1).animate(
+                      CurvedAnimation(
+                          parent: animation, curve: Curves.easeOutCubic),
                     ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(dialogContext, true),
-                      child: const Text('Log out'),
-                    ),
-                  ],
+                    child: child,
+                  ),
                 ),
               ),
             );
@@ -757,40 +791,61 @@ class _HomePageState extends State<HomePage>
   }
 
   void _showThemeSettings() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Theme', style: Theme.of(context).textTheme.titleLarge),
-                const Text('App color theme'),
-                ...StudifyPalette.themeColors.entries.map(
-                  (entry) => ListTile(
-                    leading:
-                        CircleAvatar(radius: 14, backgroundColor: entry.value),
-                    title: Text(entry.key),
-                    trailing: selectedColor == entry.value
-                        ? const Icon(Icons.check_circle)
-                        : null,
-                    onTap: () {
-                      setState(() => selectedColor = entry.value);
-                      widget.onAppearanceChanged(selectedColor, darkMode);
-                      Navigator.pop(sheetContext);
-                    },
+    Navigator.of(context).push<void>(_PreservedPageRoute<void>(
+      opaque: false,
+      barrierDismissible: true,
+      barrierColor: Colors.black54,
+      pageBuilder: (sheetContext, _, __) => Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.7,
+          ),
+          child: Material(
+            color: Theme.of(sheetContext).colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            clipBehavior: Clip.antiAlias,
+            child: SafeArea(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Theme',
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const Text('App color theme'),
+                      ...StudifyPalette.themeColors.entries.map(
+                        (entry) => ListTile(
+                          leading: CircleAvatar(
+                              radius: 14, backgroundColor: entry.value),
+                          title: Text(entry.key),
+                          trailing: selectedColor == entry.value
+                              ? const Icon(Icons.check_circle)
+                              : null,
+                          onTap: () {
+                            setState(() => selectedColor = entry.value);
+                            widget.onAppearanceChanged(selectedColor, darkMode);
+                            Navigator.pop(sheetContext);
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    );
+      transitionsBuilder: (_, animation, __, child) => SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
+            .animate(
+                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    ));
   }
 
   @override
