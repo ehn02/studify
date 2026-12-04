@@ -1,13 +1,16 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:crypto/crypto.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'models/planner_task.dart';
+part 'models/local_account.dart';
 part 'theme/studify_palette.dart';
 part 'screens/about_page.dart';
 part 'screens/login_page.dart';

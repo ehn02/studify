@@ -58,7 +58,9 @@ class _HomePageState extends State<HomePage>
 
   Future<void> loadProfilePhoto() async {
     final prefs = await SharedPreferences.getInstance();
-    final encoded = prefs.getString('profile_photo_${widget.email}');
+    final encoded =
+        prefs.getString(LocalAccount.dataKey(widget.email, 'photo')) ??
+            prefs.getString('profile_photo_${widget.email}');
     if (encoded == null) return;
     try {
       final bytes = base64Decode(encoded);
@@ -84,7 +86,7 @@ class _HomePageState extends State<HomePage>
       }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          'profile_photo_${widget.email}', base64Encode(bytes));
+          LocalAccount.dataKey(widget.email, 'photo'), base64Encode(bytes));
       if (mounted) setState(() => profilePhoto = bytes);
     } catch (_) {
       if (mounted) {
@@ -96,7 +98,7 @@ class _HomePageState extends State<HomePage>
 
   Future<void> loadTasks() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('planner_tasks');
+    final raw = prefs.getString(LocalAccount.dataKey(widget.email, 'tasks'));
     if (raw != null) {
       try {
         final decoded = jsonDecode(raw) as List;
@@ -104,7 +106,8 @@ class _HomePageState extends State<HomePage>
             (item) => PlannerTask.fromJson(Map<String, dynamic>.from(item))));
       } catch (_) {}
     }
-    final savedLabels = prefs.getStringList('planner_labels');
+    final savedLabels =
+        prefs.getStringList(LocalAccount.dataKey(widget.email, 'labels'));
     if (savedLabels != null && savedLabels.isNotEmpty) {
       labels
         ..clear()
@@ -116,10 +119,11 @@ class _HomePageState extends State<HomePage>
   Future<void> saveTasks() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      'planner_tasks',
+      LocalAccount.dataKey(widget.email, 'tasks'),
       jsonEncode(tasks.map((task) => task.toJson()).toList()),
     );
-    await prefs.setStringList('planner_labels', labels);
+    await prefs.setStringList(
+        LocalAccount.dataKey(widget.email, 'labels'), labels);
   }
 
   List<PlannerTask> get filteredTasks {

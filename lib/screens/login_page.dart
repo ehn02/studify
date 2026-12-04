@@ -57,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> submit() async {
     final name = nameController.text.trim();
-    final email = emailController.text.trim();
+    final email = LocalAccount.normalizedEmail(emailController.text);
     final password = passwordController.text;
 
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email) ||
@@ -86,35 +86,68 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => loading = true);
     final prefs = await SharedPreferences.getInstance();
 
+    var account = LocalAccount.read(prefs, email);
+    final legacyEmail = prefs.getString('user_email');
+    final isLegacyAccount = legacyEmail != null &&
+        LocalAccount.normalizedEmail(legacyEmail) == email;
     if (isRegister) {
-      await prefs.setString('user_name', name);
-      await prefs.setString('user_email', email);
-      await prefs.setString('user_password', password);
-    } else {
-      final savedEmail = prefs.getString('user_email');
-      final savedPassword = prefs.getString('user_password');
-
-      if (savedEmail != null && savedEmail.isNotEmpty) {
-        if (savedEmail != email || savedPassword != password) {
-          if (!mounted) return;
-          setState(() => loading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Incorrect email or password.')),
-          );
-          return;
-        }
-      } else {
+      if (account != null || isLegacyAccount) {
         if (!mounted) return;
         setState(() => loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('No account found. Create an account first.')),
+          const SnackBar(content: Text('An account already uses this email.')),
         );
         return;
       }
+      await LocalAccount.create(prefs, email, name, password);
+      account = LocalAccount.read(prefs, email);
+    } else if (account != null) {
+      final salt = account['salt'];
+      final hash = account['passwordHash'];
+      if (salt is! String ||
+          hash is! String ||
+          !await LocalAccount.matches(password, salt, hash)) {
+        if (!mounted) return;
+        setState(() => loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Incorrect email or password.')),
+        );
+        return;
+      }
+    } else if (isLegacyAccount &&
+        prefs.getString('user_password') == password) {
+      final oldTasks = prefs.getString('planner_tasks');
+      final oldLabels = prefs.getStringList('planner_labels');
+      final oldPhoto = prefs.getString('profile_photo_$legacyEmail');
+      if (oldTasks != null) {
+        await prefs.setString(LocalAccount.dataKey(email, 'tasks'), oldTasks);
+      }
+      if (oldLabels != null) {
+        await prefs.setStringList(
+            LocalAccount.dataKey(email, 'labels'), oldLabels);
+      }
+      if (oldPhoto != null) {
+        await prefs.setString(LocalAccount.dataKey(email, 'photo'), oldPhoto);
+      }
+      await LocalAccount.create(
+          prefs, email, prefs.getString('user_name') ?? 'Student', password);
+      account = LocalAccount.read(prefs, email);
+      await prefs.remove('planner_tasks');
+      await prefs.remove('planner_labels');
+      await prefs.remove('user_password');
+      await prefs.remove('user_email');
+      await prefs.remove('user_name');
+      await prefs.remove('profile_photo_$legacyEmail');
+    } else {
+      if (!mounted) return;
+      setState(() => loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Incorrect email or password.')),
+      );
+      return;
     }
 
-    final userName = prefs.getString('user_name') ?? 'Student';
+    final userName = account?['name'] as String? ?? 'Student';
     if (!mounted) return;
 
     Navigator.pushReplacement(
@@ -262,12 +295,6 @@ class _LoginPageState extends State<LoginPage> {
                       child: Text(isRegister
                           ? 'Already have an account? Sign in'
                           : 'New to Studify? Create account')),
-                  const SizedBox(height: 18),
-                  Text(
-                      'Your account and tasks are saved on this device. Use a demo password only.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontSize: 12, color: colors.onSurfaceVariant)),
                 ],
               ),
             ),

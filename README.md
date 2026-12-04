@@ -2,7 +2,7 @@
 
 ## Included
 - Login, registration with strong password requirements, and logout
-- Local saving for account details, tasks, and custom labels
+- Local demo accounts with salted password hashes and separate tasks, labels, and profile photos per account
 - Add, edit, delete, complete, pin, search, and view task details
 - Four-category priority matrix
 - School, Personal, and Work task categories
@@ -30,6 +30,8 @@
 `lib/main.dart` starts the app and defines its theme using `lib/theme/studify_palette.dart`. The task model lives in `lib/models/`, screens in `lib/screens/`, and the confetti painter in `lib/widgets/`. These files use Dart `part` directives so the existing private page state and callbacks remain scoped to the app library. Brand images are in `assets/`.
 
 The Profile screen links to the About page. Studify uses Plus Jakarta Sans through `google_fonts`; the font may require an initial network download.
+
+Account data stays on this device in SharedPreferences. Existing plaintext demo credentials are converted to a salted hash after the account's next successful login; its saved tasks and labels are moved to that account at the same time. This local demo flow is not production authentication or cloud sync.
 
 ## Task organization and insights
 
