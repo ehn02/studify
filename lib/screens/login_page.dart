@@ -24,6 +24,18 @@ class _LoginPageState extends State<LoginPage> {
   bool loading = false;
   bool obscurePassword = true;
 
+  void switchForm() {
+    FocusScope.of(context).unfocus();
+    nameController.clear();
+    emailController.clear();
+    passwordController.clear();
+    confirmController.clear();
+    setState(() {
+      isRegister = !isRegister;
+      obscurePassword = true;
+    });
+  }
+
   bool get hasMinimumLength => passwordController.text.length >= 12;
   bool get hasUppercase => RegExp(r'[A-Z]').hasMatch(passwordController.text);
   bool get hasLowercase => RegExp(r'[a-z]').hasMatch(passwordController.text);
@@ -289,9 +301,7 @@ class _LoginPageState extends State<LoginPage> {
                           minimumSize: const Size.fromHeight(56),
                           textStyle: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w700)),
-                      onPressed: loading
-                          ? null
-                          : () => setState(() => isRegister = !isRegister),
+                      onPressed: loading ? null : switchForm,
                       child: Text(isRegister
                           ? 'Already have an account? Sign in'
                           : 'New to Studify? Create account')),
