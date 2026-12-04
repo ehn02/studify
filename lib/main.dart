@@ -14,6 +14,7 @@ part 'models/local_account.dart';
 part 'theme/studify_palette.dart';
 part 'screens/about_page.dart';
 part 'screens/login_page.dart';
+part 'screens/splash_page.dart';
 part 'screens/home_page.dart';
 part 'screens/insights_content.dart';
 part 'screens/task_editor.dart';
@@ -35,11 +36,12 @@ class PlannerApp extends StatefulWidget {
 class _PlannerAppState extends State<PlannerApp> {
   bool darkMode = false;
   Color selectedColor = StudifyPalette.themeColors.values.first;
+  late final Future<void> appearanceReady;
 
   @override
   void initState() {
     super.initState();
-    _loadAppearance();
+    appearanceReady = _loadAppearance();
   }
 
   Future<void> _loadAppearance() async {
@@ -73,11 +75,17 @@ class _PlannerAppState extends State<PlannerApp> {
       debugShowCheckedModeBanner: false,
       theme: _appTheme(darkMode, selectedColor),
       home: Theme(
-        data: _appTheme(darkMode, StudifyPalette.themeColors.values.first),
-        child: LoginPage(
-          onAppearanceChanged: _changeAppearance,
-          darkMode: darkMode,
-          selectedColor: selectedColor,
+        data: _appTheme(false, StudifyPalette.themeColors.values.first),
+        child: SplashPage(
+          appearanceReady: appearanceReady,
+          loginPageBuilder: () => Theme(
+            data: _appTheme(darkMode, StudifyPalette.themeColors.values.first),
+            child: LoginPage(
+              onAppearanceChanged: _changeAppearance,
+              darkMode: darkMode,
+              selectedColor: selectedColor,
+            ),
+          ),
         ),
       ),
     );

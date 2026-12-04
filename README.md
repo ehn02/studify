@@ -2,6 +2,7 @@
 
 ## Included
 - Login, registration with strong password requirements, and logout
+- Animated Studify wordmark splash screen while local appearance settings load
 - Local demo accounts with salted password hashes and separate tasks, labels, and profile photos per account
 - Add, edit, delete, complete, pin, search, and view task details
 - Four-category priority matrix

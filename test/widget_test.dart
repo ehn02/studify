@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -290,6 +291,27 @@ void main() {
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
     expect(chosenColor, const Color(0xFF0066FF));
+  });
+
+  testWidgets('splash shows wordmark before opening login', (tester) async {
+    final appearance = Completer<void>();
+    await tester.pumpWidget(MaterialApp(
+      home: SplashPage(
+        appearanceReady: appearance.future,
+        loginPageBuilder: () => const Scaffold(body: Text('Sign in screen')),
+      ),
+    ));
+    expect(find.byType(SplashPage), findsOneWidget);
+    final wordmark = tester.widget<Image>(find.byType(Image));
+    expect((wordmark.image as AssetImage).assetName,
+        'assets/branding/studify-logo-text.png');
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(SplashPage), findsOneWidget);
+    appearance.complete();
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in screen'), findsOneWidget);
   });
 }
 
