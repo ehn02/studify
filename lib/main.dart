@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cryptography/cryptography.dart';
@@ -89,7 +89,8 @@ ThemeData _appTheme(bool dark, Color selectedColor) {
   final palette = StudifyPalette._(dark, effectiveColor);
   final brightness = dark ? Brightness.dark : Brightness.light;
   final base = ThemeData(useMaterial3: true, brightness: brightness);
-  final typography = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+  final typography = base.textTheme.apply(
+    fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
     bodyColor: palette.text,
     displayColor: palette.text,
   );

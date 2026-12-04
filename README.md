@@ -18,7 +18,7 @@
 - Custom task labels
 
 ## Run in VS Code
-1. Install Flutter SDK and the Flutter/Dart extensions in VS Code.
+1. Install Flutter 3.47 or newer and the Flutter/Dart extensions in VS Code.
 2. Open this project folder.
 3. Open the terminal in VS Code and run:
    `flutter pub get`
