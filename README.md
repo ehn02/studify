@@ -1,40 +1,46 @@
-# Studify (Flutter + Dart)
+# Studify
 
-## Included
-- Login, registration with strong password requirements, and logout
-- Animated Studify wordmark splash screen while local appearance settings load
-- Local demo accounts with salted password hashes and separate tasks, labels, and profile photos per account
-- Add, edit, delete, complete, pin, search, and view task details
-- Four-category priority matrix
-- School, Personal, and Work task categories
-- Daily, weekly, and monthly task views
-- Basic possible-conflict warning when multiple tasks on one date have reminder times
-- Overall, weekly, and monthly progress summaries
-- Studify Blue brand palette in light and dark mode
-- Light/dark mode using the supplied Studify brand palettes
-- New accounts start with Studify Blue; Dark mode uses the Studify dark palette, and its animated switch overrides the six light mode color choices
-- Animated Theme, About, and logout views, animated sign-in and registration forms, page changes, and a slide-up task editor
-- On-device profile photo selection and a two-second `flutter_confetti` celebration when a task is completed
-- Notification center for upcoming deadlines and saved reminder preferences
-- Custom task labels
+![Studify app screenshot](screenshot.png)
 
-## Run in VS Code
-1. Install Flutter 3.47 or newer and the Flutter/Dart extensions in VS Code.
-2. Open this project folder.
-3. Open the terminal in VS Code and run:
-   `flutter pub get`
-4. Start an Android emulator or connect your phone with USB debugging enabled.
-5. Run:
-   `flutter run`
+Studify is a Flutter task planner created as a final project for the Mobile Development course.
 
-## Code layout
+## Features
 
-`lib/main.dart` starts the app and defines its theme using `lib/theme/studify_palette.dart`. The task model lives in `lib/models/`, screens in `lib/screens/`, and the confetti painter in `lib/widgets/`. These files use Dart `part` directives so the existing private page state and callbacks remain scoped to the app library. Brand images are in `assets/`.
+- Create a local account, sign in, and manage a profile photo. Registration requires a strong password and matching confirmation.
+- Add, edit, delete, pin, search, and complete tasks. Completed tasks appear in a collapsible section, and newly completed tasks trigger a two-second confetti effect.
+- Organize tasks with School, Personal, and Work categories, custom labels, and four priority levels.
+- View active tasks in a priority matrix or browse tasks by due date in the calendar. The calendar flags dates with multiple tasks.
+- Review overall and category progress, overdue and upcoming counts, and weekly and monthly progress grouped by task due date.
+- Choose from six light color themes, including the default Studify Blue, or enable dark mode. The app also includes animated page transitions and a splash screen.
 
-The Profile screen links to the About page. Studify uses Plus Jakarta Sans through `google_fonts`; the font may require an initial network download.
+## Run locally
 
-Account data stays on this device in SharedPreferences. Existing plaintext demo credentials are converted to a salted hash after the account's next successful login; its saved tasks and labels are moved to that account at the same time. This local demo flow is not production authentication or cloud sync.
+1. Install Flutter 3.47 or newer. If using VS Code, install the Flutter and Dart extensions.
+2. From the project directory, fetch dependencies:
 
-## Task organization and insights
+   ```sh
+   flutter pub get
+   ```
 
-The Tasks page shows active tasks first and keeps completed tasks in an expandable Completed section. Unchecking a completed task returns it to the active list. Insights now includes overall, weekly, monthly, and category completion, plus overdue, due today, and upcoming counts. Weekly and monthly progress are based on task due dates, since the current local task model does not record completion timestamps.
+3. Start an emulator or connect a device, then run:
+
+   ```sh
+   flutter run
+   ```
+
+   For a browser preview, use `flutter run -d chrome`.
+
+## Project structure
+
+`lib/main.dart` starts the app and defines its theme. Task and account models are in `lib/models/`, pages are in `lib/screens/`, reusable effects are in `lib/widgets/`, and brand assets are in `assets/branding/`.
+
+## Made for Final Project in Mobile Development
+
+### Group members
+
+1. Patawaran, Carryl Mariz
+2. Alojado, Andrea Nicole
+3. Butial, Erin Hannah
+4. Dela Cruz, Kurt David
+5. Guerrero, Crave Joshley
+6. Malaguinio, John Carloso
