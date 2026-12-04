@@ -11,6 +11,7 @@
 - Overall, weekly, and monthly progress summaries
 - Studify Blue brand palette in light and dark mode
 - Light/dark mode using the supplied Studify brand palettes
+- Profile Theme settings with dark mode and six locally saved color choices, including Studify Blue and five pastels
 - On-device profile photo selection and a two-second task completion celebration
 - Notification center for upcoming deadlines and saved reminder preferences
 - Custom task labels

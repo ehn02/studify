@@ -1,15 +1,16 @@
 part of '../main.dart';
 
 class CompletionConfettiPainter extends CustomPainter {
-  CompletionConfettiPainter(this.progress, this.dark);
+  CompletionConfettiPainter(this.progress, this.dark, this.selectedColor);
 
   final double progress;
   final bool dark;
+  final Color selectedColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (progress <= 0 || progress >= 1) return;
-    final palette = StudifyPalette._(dark);
+    final palette = StudifyPalette._(dark, selectedColor);
     final colors = [
       palette.primary,
       palette.success,
@@ -45,5 +46,7 @@ class CompletionConfettiPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CompletionConfettiPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.dark != dark;
+      oldDelegate.progress != progress ||
+      oldDelegate.dark != dark ||
+      oldDelegate.selectedColor != selectedColor;
 }

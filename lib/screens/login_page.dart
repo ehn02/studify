@@ -1,9 +1,15 @@
 part of '../main.dart';
 
 class LoginPage extends StatefulWidget {
-  final ValueChanged<bool> onAppearanceChanged;
+  final void Function(Color, bool) onAppearanceChanged;
+  final bool darkMode;
+  final Color selectedColor;
 
-  const LoginPage({super.key, required this.onAppearanceChanged});
+  const LoginPage(
+      {super.key,
+      required this.onAppearanceChanged,
+      required this.darkMode,
+      required this.selectedColor});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -118,6 +124,8 @@ class _LoginPageState extends State<LoginPage> {
           userName: userName,
           email: email,
           onAppearanceChanged: widget.onAppearanceChanged,
+          darkMode: widget.darkMode,
+          selectedColor: widget.selectedColor,
         ),
       ),
     );

@@ -3,13 +3,17 @@ part of '../main.dart';
 class HomePage extends StatefulWidget {
   final String userName;
   final String email;
-  final ValueChanged<bool> onAppearanceChanged;
+  final void Function(Color, bool) onAppearanceChanged;
+  final bool darkMode;
+  final Color selectedColor;
 
   const HomePage({
     super.key,
     required this.userName,
     required this.email,
     required this.onAppearanceChanged,
+    required this.darkMode,
+    required this.selectedColor,
   });
 
   @override
@@ -24,7 +28,8 @@ class _HomePageState extends State<HomePage>
   final List<String> labels = ['General', 'Assignment', 'Exam', 'Personal'];
   int selectedPage = 0;
   String searchText = '';
-  bool darkMode = false;
+  late bool darkMode;
+  late Color selectedColor;
   DateTime selectedDate = DateTime.now();
 
   static const priorities = [
@@ -37,6 +42,8 @@ class _HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
+    darkMode = widget.darkMode;
+    selectedColor = widget.selectedColor;
     confettiController =
         AnimationController(vsync: this, duration: const Duration(seconds: 2));
     loadTasks();
@@ -620,14 +627,15 @@ class _HomePageState extends State<HomePage>
         ),
         Center(child: Text(widget.email)),
         const SizedBox(height: 20),
-        SwitchListTile(
-          title: const Text('Dark mode'),
-          value: darkMode,
-          onChanged: (value) {
-            setState(() => darkMode = value);
-            widget.onAppearanceChanged(darkMode);
-          },
-        ),
+        Card(
+            child: ListTile(
+          leading: const Icon(Icons.palette_outlined),
+          title: const Text('Theme'),
+          subtitle: Text(
+              '${darkMode ? 'Dark' : 'Light'} mode · ${StudifyPalette.themeColors.entries.firstWhere((entry) => entry.value == selectedColor).key}'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: _showThemeSettings,
+        )),
         Card(
             child: ListTile(
           leading: const Icon(Icons.info_outline),
@@ -668,6 +676,8 @@ class _HomePageState extends State<HomePage>
               MaterialPageRoute(
                 builder: (_) => LoginPage(
                   onAppearanceChanged: widget.onAppearanceChanged,
+                  darkMode: darkMode,
+                  selectedColor: selectedColor,
                 ),
               ),
               (route) => false,
@@ -675,6 +685,61 @@ class _HomePageState extends State<HomePage>
           },
         ),
       ],
+    );
+  }
+
+  void _showThemeSettings() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, updateSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Theme', style: Theme.of(context).textTheme.titleLarge),
+                SwitchListTile(
+                  title: const Text('Dark mode'),
+                  value: darkMode,
+                  onChanged: (value) {
+                    setState(() => darkMode = value);
+                    updateSheet(() {});
+                    widget.onAppearanceChanged(selectedColor, darkMode);
+                  },
+                ),
+                const SizedBox(height: 8),
+                const Text('App color theme'),
+                DropdownButton<Color>(
+                  isExpanded: true,
+                  value: selectedColor,
+                  items: StudifyPalette.themeColors.entries
+                      .map(
+                        (entry) => DropdownMenuItem<Color>(
+                          value: entry.value,
+                          child: Row(children: [
+                            CircleAvatar(
+                                radius: 10, backgroundColor: entry.value),
+                            const SizedBox(width: 12),
+                            Text(entry.key),
+                          ]),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => selectedColor = value);
+                    updateSheet(() {});
+                    widget.onAppearanceChanged(selectedColor, darkMode);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -723,8 +788,8 @@ class _HomePageState extends State<HomePage>
                 child: AnimatedBuilder(
           animation: confettiController,
           builder: (context, _) => CustomPaint(
-            painter:
-                CompletionConfettiPainter(confettiController.value, darkMode),
+            painter: CompletionConfettiPainter(
+                confettiController.value, darkMode, selectedColor),
           ),
         ))),
       ]),

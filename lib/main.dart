@@ -30,22 +30,55 @@ class PlannerApp extends StatefulWidget {
 
 class _PlannerAppState extends State<PlannerApp> {
   bool darkMode = false;
+  Color selectedColor = StudifyPalette.themeColors.values.first;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAppearance();
+  }
+
+  Future<void> _loadAppearance() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      darkMode = prefs.getBool('dark_mode') ?? false;
+      final savedColor = prefs.getInt('theme_color');
+      selectedColor = StudifyPalette.themeColors.values.firstWhere(
+        (color) => color.toARGB32() == savedColor,
+        orElse: () => StudifyPalette.themeColors.values.first,
+      );
+    });
+  }
+
+  void _changeAppearance(Color color, bool dark) {
+    setState(() {
+      selectedColor = color;
+      darkMode = dark;
+    });
+    SharedPreferences.getInstance().then((prefs) async {
+      await prefs.setBool('dark_mode', dark);
+      await prefs.setInt('theme_color', color.toARGB32());
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Studify',
       debugShowCheckedModeBanner: false,
-      theme: _appTheme(darkMode),
+      theme: _appTheme(darkMode, selectedColor),
       home: LoginPage(
-        onAppearanceChanged: (dark) => setState(() => darkMode = dark),
+        onAppearanceChanged: _changeAppearance,
+        darkMode: darkMode,
+        selectedColor: selectedColor,
       ),
     );
   }
 }
 
-ThemeData _appTheme(bool dark) {
-  final palette = StudifyPalette._(dark);
+ThemeData _appTheme(bool dark, Color selectedColor) {
+  final palette = StudifyPalette._(dark, selectedColor);
   final brightness = dark ? Brightness.dark : Brightness.light;
   final base = ThemeData(useMaterial3: true, brightness: brightness);
   final typography = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(

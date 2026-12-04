@@ -1,15 +1,33 @@
 part of '../main.dart';
 
 class StudifyPalette {
-  const StudifyPalette._(this.dark);
+  const StudifyPalette._(this.dark, this.selectedColor);
   final bool dark;
+  final Color selectedColor;
 
-  static StudifyPalette of(BuildContext context) =>
-      StudifyPalette._(Theme.of(context).brightness == Brightness.dark);
+  static const themeColors = <String, Color>{
+    'Studify Blue': Color(0xFF0066FF),
+    'Pastel Blue': Color(0xFFB9DDF5),
+    'Lavender': Color(0xFFDCCBFA),
+    'Sage Green': Color(0xFFCDE8D3),
+    'Pastel Pink': Color(0xFFF6D2E1),
+    'Soft Peach': Color(0xFFFFDCC8),
+  };
 
-  Color get primary => dark ? const Color(0xFF3385FF) : const Color(0xFF0066FF);
-  Color get accent => dark ? const Color(0xFF0066FF) : const Color(0xFF004ECC);
-  Color get tint => dark ? const Color(0x1F0066FF) : const Color(0xFFEBF3FF);
+  static StudifyPalette of(BuildContext context) => StudifyPalette._(
+        Theme.of(context).brightness == Brightness.dark,
+        Theme.of(context).colorScheme.surfaceContainerHighest,
+      );
+
+  Color get primary => selectedColor == const Color(0xFF0066FF)
+      ? (dark ? const Color(0xFF3385FF) : const Color(0xFF0066FF))
+      : Color.lerp(selectedColor, Colors.black, 0.55)!;
+  Color get accent => selectedColor == const Color(0xFF0066FF)
+      ? (dark ? const Color(0xFF0066FF) : const Color(0xFF004ECC))
+      : primary;
+  Color get tint => selectedColor == const Color(0xFF0066FF)
+      ? (dark ? const Color(0x1F0066FF) : const Color(0xFFEBF3FF))
+      : selectedColor.withValues(alpha: dark ? 0.24 : 0.55);
   Color get background =>
       dark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC);
   Color get surface => dark ? const Color(0xFF161F30) : Colors.white;
