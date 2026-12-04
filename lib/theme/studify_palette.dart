@@ -16,7 +16,7 @@ class StudifyPalette {
 
   static StudifyPalette of(BuildContext context) => StudifyPalette._(
         Theme.of(context).brightness == Brightness.dark,
-        Theme.of(context).colorScheme.surfaceContainerHighest,
+        Theme.of(context).colorScheme.surfaceContainerHigh,
       );
 
   Color get primary => selectedColor == const Color(0xFF0066FF)
@@ -28,10 +28,17 @@ class StudifyPalette {
   Color get tint => selectedColor == const Color(0xFF0066FF)
       ? (dark ? const Color(0x1F0066FF) : const Color(0xFFEBF3FF))
       : selectedColor.withValues(alpha: dark ? 0.24 : 0.55);
-  Color get background =>
-      dark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC);
-  Color get surface => dark ? const Color(0xFF161F30) : Colors.white;
-  Color get border => dark ? const Color(0xFF24324A) : const Color(0xFFEBF3FF);
+  Color get background => selectedColor == const Color(0xFF0066FF)
+      ? (dark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC))
+      : Color.lerp(dark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC),
+          selectedColor, dark ? 0.12 : 0.22)!;
+  Color get surface => selectedColor == const Color(0xFF0066FF)
+      ? (dark ? const Color(0xFF161F30) : Colors.white)
+      : Color.lerp(dark ? const Color(0xFF161F30) : Colors.white, selectedColor,
+          dark ? 0.10 : 0.10)!;
+  Color get border => selectedColor == const Color(0xFF0066FF)
+      ? (dark ? const Color(0xFF24324A) : const Color(0xFFEBF3FF))
+      : selectedColor.withValues(alpha: dark ? 0.45 : 0.8);
   Color get text => dark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A);
   Color get secondary =>
       dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);

@@ -635,8 +635,9 @@ class _HomePageState extends State<HomePage>
             child: ListTile(
           leading: const Icon(Icons.palette_outlined),
           title: const Text('Theme'),
-          subtitle: Text(
-              '${darkMode ? 'Dark' : 'Light'} mode · ${StudifyPalette.themeColors.entries.firstWhere((entry) => entry.value == selectedColor).key}'),
+          subtitle: Text(StudifyPalette.themeColors.entries
+              .firstWhere((entry) => entry.value == selectedColor)
+              .key),
           trailing: const Icon(Icons.chevron_right),
           onTap: _showThemeSettings,
         )),
@@ -652,6 +653,15 @@ class _HomePageState extends State<HomePage>
         const Divider(),
         const Text('Custom Labels',
             style: TextStyle(fontWeight: FontWeight.bold)),
+        SwitchListTile(
+          title: const Text('Dark mode'),
+          secondary: const Icon(Icons.dark_mode_outlined),
+          value: darkMode,
+          onChanged: (value) {
+            setState(() => darkMode = value);
+            widget.onAppearanceChanged(selectedColor, value);
+          },
+        ),
         ...labels.map((label) => ListTile(
               title: Text(label),
               leading: const Icon(Icons.label_outline),
@@ -674,14 +684,45 @@ class _HomePageState extends State<HomePage>
         ListTile(
           leading: const Icon(Icons.logout),
           title: const Text('Logout'),
-          onTap: () {
+          onTap: () async {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => Theme(
+                data: ThemeData.light(useMaterial3: true).copyWith(
+                  colorScheme:
+                      ColorScheme.fromSeed(seedColor: const Color(0xFF0066FF)),
+                  dialogTheme:
+                      const DialogThemeData(backgroundColor: Colors.white),
+                ),
+                child: AlertDialog(
+                  title: const Text('Log out?'),
+                  content: const Text(
+                      'You can sign in again to see your saved tasks.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(dialogContext, true),
+                      child: const Text('Log out'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+            if (confirmed != true || !mounted) return;
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
-                builder: (_) => LoginPage(
-                  onAppearanceChanged: widget.onAppearanceChanged,
-                  darkMode: darkMode,
-                  selectedColor: selectedColor,
+                builder: (_) => Theme(
+                  data: _appTheme(
+                      darkMode, StudifyPalette.themeColors.values.first),
+                  child: LoginPage(
+                    onAppearanceChanged: widget.onAppearanceChanged,
+                    darkMode: darkMode,
+                    selectedColor: selectedColor,
+                  ),
                 ),
               ),
               (route) => false,
@@ -696,8 +737,8 @@ class _HomePageState extends State<HomePage>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, updateSheet) => SafeArea(
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -705,39 +746,21 @@ class _HomePageState extends State<HomePage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Theme', style: Theme.of(context).textTheme.titleLarge),
-                SwitchListTile(
-                  title: const Text('Dark mode'),
-                  value: darkMode,
-                  onChanged: (value) {
-                    setState(() => darkMode = value);
-                    updateSheet(() {});
-                    widget.onAppearanceChanged(selectedColor, darkMode);
-                  },
-                ),
-                const SizedBox(height: 8),
                 const Text('App color theme'),
-                DropdownButton<Color>(
-                  isExpanded: true,
-                  value: selectedColor,
-                  items: StudifyPalette.themeColors.entries
-                      .map(
-                        (entry) => DropdownMenuItem<Color>(
-                          value: entry.value,
-                          child: Row(children: [
-                            CircleAvatar(
-                                radius: 10, backgroundColor: entry.value),
-                            const SizedBox(width: 12),
-                            Text(entry.key),
-                          ]),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() => selectedColor = value);
-                    updateSheet(() {});
-                    widget.onAppearanceChanged(selectedColor, darkMode);
-                  },
+                ...StudifyPalette.themeColors.entries.map(
+                  (entry) => ListTile(
+                    leading:
+                        CircleAvatar(radius: 14, backgroundColor: entry.value),
+                    title: Text(entry.key),
+                    trailing: selectedColor == entry.value
+                        ? const Icon(Icons.check_circle)
+                        : null,
+                    onTap: () {
+                      setState(() => selectedColor = entry.value);
+                      widget.onAppearanceChanged(selectedColor, darkMode);
+                      Navigator.pop(sheetContext);
+                    },
+                  ),
                 ),
               ],
             ),

@@ -71,10 +71,13 @@ class _PlannerAppState extends State<PlannerApp> {
       title: 'Studify',
       debugShowCheckedModeBanner: false,
       theme: _appTheme(darkMode, selectedColor),
-      home: LoginPage(
-        onAppearanceChanged: _changeAppearance,
-        darkMode: darkMode,
-        selectedColor: selectedColor,
+      home: Theme(
+        data: _appTheme(darkMode, StudifyPalette.themeColors.values.first),
+        child: LoginPage(
+          onAppearanceChanged: _changeAppearance,
+          darkMode: darkMode,
+          selectedColor: selectedColor,
+        ),
       ),
     );
   }
@@ -105,6 +108,7 @@ ThemeData _appTheme(bool dark, Color selectedColor) {
       outline: palette.border,
       outlineVariant: palette.border,
       surfaceContainerHighest: palette.tint,
+      surfaceContainerHigh: selectedColor,
     ),
     scaffoldBackgroundColor: palette.background,
     appBarTheme: AppBarTheme(
@@ -150,10 +154,14 @@ ThemeData _appTheme(bool dark, Color selectedColor) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: palette.surface,
       elevation: 0,
-      indicatorColor: palette.tint,
+      indicatorColor: selectedColor == StudifyPalette.themeColors.values.first
+          ? const Color(0xFF004ECC)
+          : selectedColor.withValues(alpha: dark ? 0.55 : 0.85),
       iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? palette.primary
+                ? (selectedColor == StudifyPalette.themeColors.values.first
+                    ? Colors.white
+                    : palette.primary)
                 : palette.secondary,
             size: states.contains(WidgetState.selected) ? 27 : 24,
           )),
