@@ -43,4 +43,4 @@ Studify is a Flutter task planner created as a final project for the Mobile Deve
 3. Butial, Erin Hannah
 4. Dela Cruz, Kurt David
 5. Guerrero, Crave Joshley
-6. Malaguinio, John Carloso
+6. Malaguinio, John Carlos

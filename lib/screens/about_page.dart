@@ -63,7 +63,7 @@ class AboutPage extends StatelessWidget {
                     '3. Butial, Erin Hannah\n'
                     '4. Dela Cruz, Kurt David\n'
                     '5. Guerrero, Crave Joshley\n'
-                    '6. Malaguinio, John Carloso',
+                    '6. Malaguinio, John Carlos',
                     style: TextStyle(height: 1.6),
                   ),
                 ],
