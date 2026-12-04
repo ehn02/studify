@@ -45,4 +45,15 @@ void main() {
     expect(LocalAccount.dataKey('first@example.com', 'tasks'),
         isNot(LocalAccount.dataKey('second@example.com', 'tasks')));
   });
+  test('existing password hashes remain valid', () async {
+    expect(
+      await LocalAccount.matches(
+        'Secret123!abc',
+        'Zml4ZWQtc2FsdC1mb3ItdGVzdA==',
+        'CJd8KefAaOUDN6u9YVDUofpcfrjJ3G+tghwtd74yxg8=',
+      ),
+      isTrue,
+    );
+  });
+
 }

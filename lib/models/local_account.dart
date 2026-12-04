@@ -14,25 +14,15 @@ class LocalAccount {
     return base64Encode(List<int>.generate(32, (_) => random.nextInt(256)));
   }
 
-  static String passwordHash(String password, String salt) {
-    const rounds = 100000;
-    final key = utf8.encode(password);
-    final saltBytes = base64Decode(salt);
-    final block = [...saltBytes, 0, 0, 0, 1];
-    var digest = Hmac(sha256, key).convert(block).bytes;
-    final result = List<int>.from(digest);
-    for (var i = 1; i < rounds; i++) {
-      digest = Hmac(sha256, key).convert(digest).bytes;
-      for (var j = 0; j < result.length; j++) {
-        result[j] ^= digest[j];
-      }
-    }
-    return base64Encode(result);
+  static Future<String> _hash(String password, String salt) async {
+    final key = await Pbkdf2.hmacSha256(iterations: 100000, bits: 256)
+        .deriveKeyFromPassword(password: password, nonce: base64Decode(salt));
+    return base64Encode(await key.extractBytes());
   }
 
   static Future<bool> matches(
       String password, String salt, String expected) async {
-    final actual = base64Decode(await compute(_hashPassword, [password, salt]));
+    final actual = base64Decode(await _hash(password, salt));
     final stored = base64Decode(expected);
     if (actual.length != stored.length) return false;
     var difference = 0;
@@ -45,7 +35,7 @@ class LocalAccount {
   static Future<void> create(SharedPreferences prefs, String email, String name,
       String password) async {
     final salt = newSalt();
-    final hash = await compute(_hashPassword, [password, salt]);
+    final hash = await _hash(password, salt);
     await prefs.setString(
         accountKey(email),
         jsonEncode({
@@ -65,6 +55,3 @@ class LocalAccount {
     }
   }
 }
-
-String _hashPassword(List<String> values) =>
-    LocalAccount.passwordHash(values[0], values[1]);

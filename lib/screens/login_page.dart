@@ -96,29 +96,63 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     setState(() => loading = true);
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    var account = LocalAccount.read(prefs, email);
-    final legacyEmail = prefs.getString('user_email');
-    final isLegacyAccount = legacyEmail != null &&
-        LocalAccount.normalizedEmail(legacyEmail) == email;
-    if (isRegister) {
-      if (account != null || isLegacyAccount) {
-        if (!mounted) return;
-        setState(() => loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('An account already uses this email.')),
-        );
-        return;
-      }
-      await LocalAccount.create(prefs, email, name, password);
-      account = LocalAccount.read(prefs, email);
-    } else if (account != null) {
-      final salt = account['salt'];
-      final hash = account['passwordHash'];
-      if (salt is! String ||
-          hash is! String ||
-          !await LocalAccount.matches(password, salt, hash)) {
+      var account = LocalAccount.read(prefs, email);
+      final legacyEmail = prefs.getString('user_email');
+      final isLegacyAccount = legacyEmail != null &&
+          LocalAccount.normalizedEmail(legacyEmail) == email;
+      if (isRegister) {
+        if (account != null || isLegacyAccount) {
+          if (!mounted) return;
+          setState(() => loading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('An account already uses this email.')),
+          );
+          return;
+        }
+        await LocalAccount.create(prefs, email, name, password);
+        account = LocalAccount.read(prefs, email);
+      } else if (account != null) {
+        final salt = account['salt'];
+        final hash = account['passwordHash'];
+        if (salt is! String ||
+            hash is! String ||
+            !await LocalAccount.matches(password, salt, hash)) {
+          if (!mounted) return;
+          setState(() => loading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Incorrect email or password.')),
+          );
+          return;
+        }
+      } else if (isLegacyAccount &&
+          prefs.getString('user_password') == password) {
+        final oldTasks = prefs.getString('planner_tasks');
+        final oldLabels = prefs.getStringList('planner_labels');
+        final oldPhoto = prefs.getString('profile_photo_$legacyEmail');
+        if (oldTasks != null) {
+          await prefs.setString(LocalAccount.dataKey(email, 'tasks'), oldTasks);
+        }
+        if (oldLabels != null) {
+          await prefs.setStringList(
+              LocalAccount.dataKey(email, 'labels'), oldLabels);
+        }
+        if (oldPhoto != null) {
+          await prefs.setString(LocalAccount.dataKey(email, 'photo'), oldPhoto);
+        }
+        await LocalAccount.create(
+            prefs, email, prefs.getString('user_name') ?? 'Student', password);
+        account = LocalAccount.read(prefs, email);
+        await prefs.remove('planner_tasks');
+        await prefs.remove('planner_labels');
+        await prefs.remove('user_password');
+        await prefs.remove('user_email');
+        await prefs.remove('user_name');
+        await prefs.remove('profile_photo_$legacyEmail');
+      } else {
         if (!mounted) return;
         setState(() => loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -126,54 +160,30 @@ class _LoginPageState extends State<LoginPage> {
         );
         return;
       }
-    } else if (isLegacyAccount &&
-        prefs.getString('user_password') == password) {
-      final oldTasks = prefs.getString('planner_tasks');
-      final oldLabels = prefs.getStringList('planner_labels');
-      final oldPhoto = prefs.getString('profile_photo_$legacyEmail');
-      if (oldTasks != null) {
-        await prefs.setString(LocalAccount.dataKey(email, 'tasks'), oldTasks);
-      }
-      if (oldLabels != null) {
-        await prefs.setStringList(
-            LocalAccount.dataKey(email, 'labels'), oldLabels);
-      }
-      if (oldPhoto != null) {
-        await prefs.setString(LocalAccount.dataKey(email, 'photo'), oldPhoto);
-      }
-      await LocalAccount.create(
-          prefs, email, prefs.getString('user_name') ?? 'Student', password);
-      account = LocalAccount.read(prefs, email);
-      await prefs.remove('planner_tasks');
-      await prefs.remove('planner_labels');
-      await prefs.remove('user_password');
-      await prefs.remove('user_email');
-      await prefs.remove('user_name');
-      await prefs.remove('profile_photo_$legacyEmail');
-    } else {
+
+      final userName = account?['name'] as String? ?? 'Student';
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HomePage(
+            userName: userName,
+            email: email,
+            onAppearanceChanged: widget.onAppearanceChanged,
+            darkMode: widget.darkMode,
+            selectedColor: widget.selectedColor,
+          ),
+        ),
+      );
+    } catch (_) {
       if (!mounted) return;
       setState(() => loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Incorrect email or password.')),
+        const SnackBar(
+            content: Text('Could not save account. Please try again.')),
       );
-      return;
     }
-
-    final userName = account?['name'] as String? ?? 'Student';
-    if (!mounted) return;
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => HomePage(
-          userName: userName,
-          email: email,
-          onAppearanceChanged: widget.onAppearanceChanged,
-          darkMode: widget.darkMode,
-          selectedColor: widget.selectedColor,
-        ),
-      ),
-    );
   }
 
   @override
