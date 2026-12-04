@@ -37,6 +37,36 @@ class AboutPage extends StatelessWidget {
               title: 'Celebrate progress',
               body: 'Track completed work and your monthly progress.'),
           const SizedBox(height: 20),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('About this project',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Studify was created as a final project for the Mobile Development course.',
+                  ),
+                  const SizedBox(height: 18),
+                  Text('Group Members',
+                      style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  const Text(
+                    '1. Patawaran, Carryl Mariz\n'
+                    '2. Alojado, Andrea Nicole\n'
+                    '3. Butial, Erin Hannah\n'
+                    '4. Dela Cruz, Kurt David\n'
+                    '5. Guerrero, Crave Joshley\n'
+                    '6. Malaguinio, John Carloso',
+                    style: TextStyle(height: 1.6),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           Text(
               'Your account and planner data are saved on this device. '
               'They do not sync across devices.',
