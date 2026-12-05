@@ -6,7 +6,7 @@ Studify is a Flutter task planner created as a final project for the Mobile Deve
 
 ## Features
 
-- Create a local account, sign in, and manage a profile photo. Registration requires a strong password and matching confirmation.
+- Create a local account, sign in, and manage a profile photo. Studify keeps you signed in on this device until you log out. Registration requires a strong password and matching confirmation.
 - Add, edit, delete, pin, search, and complete tasks. Completed tasks appear in a collapsible section, and newly completed tasks trigger a two-second confetti effect.
 - Organize tasks with School, Personal, and Work categories, custom labels, and four priority levels.
 - View active tasks in a priority matrix or browse tasks by due date in the calendar. The calendar flags dates with multiple tasks.

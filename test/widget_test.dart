@@ -225,6 +225,8 @@ void main() {
           find.widgetWithText(TextField, 'Password'), 'Secret123!abc');
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(LocalAccount.sessionKey), 'student@example.com');
 
       await tester.tap(find.text('Profile').last);
       await tester.pumpAndSettle();
@@ -364,6 +366,41 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(find.text('Sign in screen'), findsOneWidget);
+  });
+
+  testWidgets('saved account opens automatically and logout clears session',
+      (tester) async {
+    const email = 'student@example.com';
+    SharedPreferences.setMockInitialValues({
+      LocalAccount.sessionKey: email,
+      LocalAccount.accountKey(email): jsonEncode({
+        'name': 'Student',
+        'salt': 'Zml4ZWQtc2FsdC1mb3ItdGVzdA==',
+        'passwordHash': 'CJd8KefAaOUDN6u9YVDUofpcfrjJ3G+tghwtd74yxg8=',
+      }),
+    });
+
+    await tester.pumpWidget(const PlannerApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomePage), findsOneWidget);
+
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Logout'), 300);
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(LocalAccount.sessionKey), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const PlannerApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
   });
 }
 

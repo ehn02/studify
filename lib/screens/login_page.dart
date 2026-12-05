@@ -180,6 +180,7 @@ class _LoginPageState extends State<LoginPage>
       }
 
       final userName = account?['name'] as String? ?? 'Student';
+      await prefs.setString(LocalAccount.sessionKey, email);
       if (!mounted) return;
       final accountColor = isRegister
           ? StudifyPalette.themeColors.values.first

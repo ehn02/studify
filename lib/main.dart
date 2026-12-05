@@ -37,6 +37,8 @@ class _PlannerAppState extends State<PlannerApp> {
   bool darkMode = false;
   Color selectedColor = StudifyPalette.themeColors.values.first;
   late final Future<void> appearanceReady;
+  String? signedInEmail;
+  String? signedInName;
 
   @override
   void initState() {
@@ -46,8 +48,14 @@ class _PlannerAppState extends State<PlannerApp> {
 
   Future<void> _loadAppearance() async {
     final prefs = await SharedPreferences.getInstance();
+    final email = prefs.getString(LocalAccount.sessionKey);
+    final account = email == null ? null : LocalAccount.read(prefs, email);
     if (!mounted) return;
     setState(() {
+      if (account?['name'] is String) {
+        signedInEmail = LocalAccount.normalizedEmail(email!);
+        signedInName = account!['name'] as String;
+      }
       darkMode = prefs.getBool('dark_mode') ?? false;
       final savedColor = prefs.getInt('theme_color');
       selectedColor = StudifyPalette.themeColors.values.firstWhere(
@@ -78,14 +86,23 @@ class _PlannerAppState extends State<PlannerApp> {
         data: _appTheme(false, StudifyPalette.themeColors.values.first),
         child: SplashPage(
           appearanceReady: appearanceReady,
-          loginPageBuilder: () => Theme(
-            data: _appTheme(darkMode, StudifyPalette.themeColors.values.first),
-            child: LoginPage(
-              onAppearanceChanged: _changeAppearance,
-              darkMode: darkMode,
-              selectedColor: selectedColor,
-            ),
-          ),
+          loginPageBuilder: () => signedInEmail == null
+              ? Theme(
+                  data: _appTheme(
+                      darkMode, StudifyPalette.themeColors.values.first),
+                  child: LoginPage(
+                    onAppearanceChanged: _changeAppearance,
+                    darkMode: darkMode,
+                    selectedColor: selectedColor,
+                  ),
+                )
+              : HomePage(
+                  userName: signedInName!,
+                  email: signedInEmail!,
+                  onAppearanceChanged: _changeAppearance,
+                  darkMode: darkMode,
+                  selectedColor: selectedColor,
+                ),
         ),
       ),
     );

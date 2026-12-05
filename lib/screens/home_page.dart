@@ -784,6 +784,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ),
             );
             if (confirmed != true || !mounted) return;
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.remove(LocalAccount.sessionKey);
+            if (!mounted) return;
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(

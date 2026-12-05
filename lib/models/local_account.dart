@@ -1,6 +1,8 @@
 part of '../main.dart';
 
 class LocalAccount {
+  static const sessionKey = 'signed_in_account';
+
   static String normalizedEmail(String email) => email.trim().toLowerCase();
 
   static String accountKey(String email) =>
