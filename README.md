@@ -39,8 +39,7 @@ Studify is a Flutter task planner created as a final project for the Mobile Deve
 ### Group members
 
 1. Patawaran, Carryl Mariz
-2. Alojado, Andrea Nicole
-3. Butial, Erin Hannah
-4. Dela Cruz, Kurt David
-5. Guerrero, Crave Joshley
-6. Malaguinio, John Carlos
+2. Butial, Erin Hannah
+3. Dela Cruz, Kurt David
+4. Guerrero, Crave Joshley
+5. Malaguinio, John Carlos

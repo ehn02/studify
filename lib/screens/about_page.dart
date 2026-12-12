@@ -59,11 +59,10 @@ class AboutPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   const Text(
                     '1. Patawaran, Carryl Mariz\n'
-                    '2. Alojado, Andrea Nicole\n'
-                    '3. Butial, Erin Hannah\n'
-                    '4. Dela Cruz, Kurt David\n'
-                    '5. Guerrero, Crave Joshley\n'
-                    '6. Malaguinio, John Carlos',
+                    '2. Butial, Erin Hannah\n'
+                    '3. Dela Cruz, Kurt David\n'
+                    '4. Guerrero, Crave Joshley\n'
+                    '5. Malaguinio, John Carlos',
                     style: TextStyle(height: 1.6),
                   ),
                 ],
